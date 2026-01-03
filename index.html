@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code in Action - 中文版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF9F6',
+                        anthro: {
+                            bg: '#F5F3EE',
+                            sidebar: '#ECEAE4',
+                            text: '#1A1A1A',
+                            muted: '#6B6B6B',
+                            accent: '#D97706',
+                            border: '#E5E2DB',
+                            hover: '#E8E5DE'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                        heading: ['Inter', 'Noto Sans SC', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D1CEC7; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B8B5AE; }
+        
+        /* Markdown content styles */
+        .prose h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1.5rem; color: #1A1A1A; }
+        .prose h2 { font-size: 1.5rem; font-weight: 600; margin-top: 2.5rem; margin-bottom: 1rem; color: #1A1A1A; border-bottom: 1px solid #E5E2DB; padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; color: #1A1A1A; }
+        .prose p { margin-bottom: 1rem; line-height: 1.75; color: #374151; }
+        .prose ul, .prose ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+        .prose li { margin-bottom: 0.5rem; line-height: 1.6; color: #374151; }
+        .prose ul { list-style-type: disc; }
+        .prose ol { list-style-type: decimal; }
+        .prose code { background: #F3F0E8; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875rem; color: #B45309; font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+        .prose pre { background: #1E293B; color: #E2E8F0; padding: 1rem 1.25rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1.5rem; }
+        .prose pre code { background: transparent; padding: 0; color: #E2E8F0; font-size: 0.875rem; }
+        .prose table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        .prose th, .prose td { padding: 0.75rem 1rem; text-align: left; border: 1px solid #E5E2DB; }
+        .prose th { background: #F5F3EE; font-weight: 600; color: #1A1A1A; }
+        .prose td { color: #374151; }
+        .prose blockquote { border-left: 4px solid #D97706; padding-left: 1rem; margin: 1.5rem 0; color: #6B6B6B; font-style: italic; background: #FAF9F6; padding: 1rem 1rem 1rem 1.5rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .prose a { color: #D97706; text-decoration: underline; }
+        .prose a:hover { color: #B45309; }
+        .prose strong { font-weight: 600; color: #1A1A1A; }
+        
+        /* Nav item styles */
+        .nav-item { transition: all 0.15s ease; }
+        .nav-item:hover { background: #E8E5DE; }
+        .nav-item.active { background: #E8E5DE; border-left: 3px solid #D97706; }
+        
+        /* Module toggle */
+        .module-toggle { cursor: pointer; user-select: none; }
+        .module-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .module-content.open { max-height: 500px; }
+        
+        /* Loading animation */
+        .loading { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-anthro-bg min-h-screen font-sans">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-anthro-sidebar border-r border-anthro-border fixed h-full overflow-y-auto">
+            <!-- Header -->
+            <div class="p-5 border-b border-anthro-border">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-anthro-text rounded flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-heading font-semibold text-anthro-text text-sm">Claude Code in Action</h1>
+                        <span class="text-xs text-anthro-muted">中文版</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="p-3" id="nav-container">
+                <!-- Will be populated by JS -->
+            </nav>
+            
+            <!-- Footer -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-anthro-border bg-anthro-sidebar">
+                <a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank" 
+                   class="text-xs text-anthro-muted hover:text-anthro-accent flex items-center gap-2 transition-colors">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                    原版课程 (English)
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="ml-72 flex-1 min-h-screen">
+            <!-- Top bar -->
+            <header class="sticky top-0 z-10 bg-anthro-bg/80 backdrop-blur-sm border-b border-anthro-border px-8 py-4">
+                <div class="flex items-center justify-between max-w-4xl">
+                    <div id="breadcrumb" class="text-sm text-anthro-muted">
+                        <!-- Breadcrumb -->
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button id="prev-btn" class="px-3 py-1.5 text-sm text-anthro-muted hover:text-anthro-text hover:bg-anthro-hover rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1" disabled>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            上一课
+                        </button>
+                        <button id="next-btn" class="px-3 py-1.5 text-sm bg-anthro-text text-white hover:bg-gray-800 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1" disabled>
+                            下一课
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="px-8 py-8 max-w-4xl">
+                <article id="content" class="prose">
+                    <div class="text-center py-20">
+                        <div class="loading text-anthro-muted">加载中...</div>
+                    </div>
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Course structure
+        const courseStructure = [
+            {
+                id: 'module1',
+                title: '什么是 Claude Code？',
+                lessons: [
+                    { id: '01-01', title: '什么是编程助手？', file: '01-what-is-claude-code/01-what-is-a-coding-assistant.md' },
+                    { id: '01-02', title: 'Claude Code 实战', file: '01-what-is-claude-code/02-claude-code-in-action.md' }
+                ]
+            },
+            {
+                id: 'module2',
+                title: '动手实践',
+                lessons: [
+                    { id: '02-01', title: 'Claude Code 安装设置', file: '02-getting-hands-on/01-claude-code-setup.md' },
+                    { id: '02-02', title: '项目设置', file: '02-getting-hands-on/02-project-setup.md' },
+                    { id: '02-03', title: '添加上下文', file: '02-getting-hands-on/03-adding-context.md' },
+                    { id: '02-04', title: '进行更改', file: '02-getting-hands-on/04-making-changes.md' },
+                    { id: '02-05', title: '控制上下文', file: '02-getting-hands-on/05-controlling-context.md' },
+                    { id: '02-06', title: '自定义命令', file: '02-getting-hands-on/06-custom-commands.md' },
+                    { id: '02-07', title: 'MCP 服务器', file: '02-getting-hands-on/07-mcp-servers.md' },
+                    { id: '02-08', title: 'GitHub 集成', file: '02-getting-hands-on/08-github-integration.md' }
+                ]
+            },
+            {
+                id: 'module3',
+                title: 'Hooks 和 SDK',
+                lessons: [
+                    { id: '03-01', title: 'Hooks 介绍', file: '03-hooks-and-the-sdk/01-introducing-hooks.md' },
+                    { id: '03-02', title: '定义 Hooks', file: '03-hooks-and-the-sdk/02-defining-hooks.md' },
+                    { id: '03-03', title: '实现 Hook', file: '03-hooks-and-the-sdk/03-implementing-a-hook.md' },
+                    { id: '03-04', title: 'Hooks 注意事项', file: '03-hooks-and-the-sdk/04-gotchas-around-hooks.md' },
+                    { id: '03-05', title: '有用的 Hooks', file: '03-hooks-and-the-sdk/05-useful-hooks.md' },
+                    { id: '03-06', title: '另一个有用的 Hook', file: '03-hooks-and-the-sdk/06-another-useful-hook.md' },
+                    { id: '03-07', title: 'Claude Code SDK', file: '03-hooks-and-the-sdk/07-claude-code-sdk.md' }
+                ]
+            },
+            {
+                id: 'module4',
+                title: '总结',
+                lessons: [
+                    { id: '04-01', title: '总结与后续步骤', file: '04-wrapping-up/01-summary-and-next-steps.md' }
+                ]
+            }
+        ];
+
+        // Flatten lessons for navigation
+        const allLessons = courseStructure.flatMap(m => m.lessons);
+        let currentLessonIndex = 0;
+
+        // Build navigation
+        function buildNav() {
+            const container = document.getElementById('nav-container');
+            container.innerHTML = courseStructure.map((module, moduleIndex) => `
+                <div class="mb-2">
+                    <div class="module-toggle flex items-center justify-between px-3 py-2 text-sm font-medium text-anthro-text hover:bg-anthro-hover rounded transition-colors" 
+                         onclick="toggleModule('${module.id}')">
+                        <span>${module.title}</span>
+                        <svg class="w-4 h-4 text-anthro-muted transform transition-transform" id="arrow-${module.id}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                    <div class="module-content ${moduleIndex === 0 ? 'open' : ''}" id="content-${module.id}">
+                        ${module.lessons.map(lesson => `
+                            <a href="#${lesson.id}" 
+                               class="nav-item block px-3 py-2 pl-6 text-sm text-anthro-muted hover:text-anthro-text rounded-r transition-colors"
+                               data-lesson-id="${lesson.id}"
+                               onclick="loadLesson('${lesson.id}')">
+                                ${lesson.title}
+                            </a>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Set first module arrow rotated
+            document.getElementById('arrow-module1')?.classList.add('rotate-180');
+        }
+
+        function toggleModule(moduleId) {
+            const content = document.getElementById(`content-${moduleId}`);
+            const arrow = document.getElementById(`arrow-${moduleId}`);
+            content.classList.toggle('open');
+            arrow.classList.toggle('rotate-180');
+        }
+
+        // Load lesson content
+        async function loadLesson(lessonId) {
+            const lesson = allLessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+
+            currentLessonIndex = allLessons.findIndex(l => l.id === lessonId);
+            
+            // Update active state
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelector(`[data-lesson-id="${lessonId}"]`)?.classList.add('active');
+
+            // Update URL hash
+            window.location.hash = lessonId;
+
+            // Update breadcrumb
+            const module = courseStructure.find(m => m.lessons.some(l => l.id === lessonId));
+            document.getElementById('breadcrumb').innerHTML = `
+                <span class="text-anthro-muted">${module?.title}</span>
+                <span class="mx-2 text-anthro-border">/</span>
+                <span class="text-anthro-text font-medium">${lesson.title}</span>
+            `;
+
+            // Update navigation buttons
+            updateNavButtons();
+
+            // Load content
+            const contentEl = document.getElementById('content');
+            contentEl.innerHTML = '<div class="text-center py-20"><div class="loading text-anthro-muted">加载中...</div></div>';
+
+            try {
+                const response = await fetch(`claude-code-in-action-course/${lesson.file}`);
+                if (!response.ok) throw new Error('Failed to load');
+                const markdown = await response.text();
+                contentEl.innerHTML = marked.parse(markdown);
+            } catch (error) {
+                contentEl.innerHTML = `
+                    <div class="text-center py-20">
+                        <p class="text-anthro-muted">无法加载课程内容</p>
+                        <p class="text-sm text-anthro-muted mt-2">文件: ${lesson.file}</p>
+                    </div>
+                `;
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.disabled = currentLessonIndex <= 0;
+            nextBtn.disabled = currentLessonIndex >= allLessons.length - 1;
+        }
+
+        // Navigation button handlers
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentLessonIndex > 0) {
+                loadLesson(allLessons[currentLessonIndex - 1].id);
+            }
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (currentLessonIndex < allLessons.length - 1) {
+                loadLesson(allLessons[currentLessonIndex + 1].id);
+            }
+        });
+
+        // Handle keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentLessonIndex > 0) {
+                loadLesson(allLessons[currentLessonIndex - 1].id);
+            } else if (e.key === 'ArrowRight' && currentLessonIndex < allLessons.length - 1) {
+                loadLesson(allLessons[currentLessonIndex + 1].id);
+            }
+        });
+
+        // Initialize
+        buildNav();
+        
+        // Load lesson from URL hash or first lesson
+        const hash = window.location.hash.slice(1);
+        const initialLesson = allLessons.find(l => l.id === hash) ? hash : allLessons[0].id;
+        loadLesson(initialLesson);
+
+        // Handle hash changes
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.slice(1);
+            if (hash && allLessons.find(l => l.id === hash)) {
+                loadLesson(hash);
+            }
+        });
+    </script>
+</body>
+</html>
