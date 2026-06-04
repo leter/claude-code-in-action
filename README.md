@@ -71,13 +71,25 @@ claude-code-in-action-course/
 └── 04-wrapping-up/
 ```
 
+## 项目文档 / Project Docs
+
+- [CHANGELOG.md](CHANGELOG.md)：维护更新记录 / Maintenance history
+- [CONTRIBUTING.md](CONTRIBUTING.md)：贡献指南 / Contribution guide
+- [docs/COURSE_INDEX.md](docs/COURSE_INDEX.md)：完整课程索引 / Full course index
+- [docs/ROADMAP.md](docs/ROADMAP.md)：后续维护路线图 / Maintenance roadmap
+
 ## 项目结构 / Project Structure
 
 ```text
 claude-code-in-action/
 ├── index.html                         # 本地静态学习入口 / Local static learning portal
 ├── AGENTS.md                          # 项目知识库与协作说明 / Project knowledge base and agent notes
+├── CHANGELOG.md                       # 更新日志 / Changelog
+├── CONTRIBUTING.md                    # 贡献指南 / Contribution guide
 ├── README.md                          # 项目说明 / Project README
+├── docs/
+│   ├── COURSE_INDEX.md                # 课程索引 / Course index
+│   └── ROADMAP.md                     # 路线图 / Roadmap
 └── claude-code-in-action-course/
     ├── 01-what-is-claude-code/        # 模块 1：基础 / Module 1: fundamentals
     ├── 02-getting-hands-on/           # 模块 2：实战 / Module 2: hands-on workflow
